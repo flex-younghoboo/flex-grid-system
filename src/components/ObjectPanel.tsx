@@ -23,7 +23,6 @@ interface Props {
 }
 
 const CARD_TYPES_OFFER: { type: CardType; label: string }[] = [
-  { type: 'title', label: 'Title' },
   { type: 'kpi', label: 'KPI' },
   { type: 'chart', label: 'Chart' },
   { type: 'table', label: 'Table' },
@@ -36,7 +35,6 @@ const TYPE_DOT_COLOR: Record<CardType, string> = {
   table: '#f24b17',
   text: '#102a5c',
   stack: '#8a36ff',
-  title: '#646f7a',
 };
 
 export function ObjectPanel({

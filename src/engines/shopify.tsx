@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CardInstance, CardType, EditorMode, Preset } from '../types';
-import { renderCardContent, type StackHandlers, type TitleHandlers } from '../cards/render';
+import { renderCardContent, type StackHandlers } from '../cards/render';
 
 interface Props {
   preset: Preset;
@@ -11,7 +11,6 @@ interface Props {
   onMoveCard: (id: string, dir: -1 | 1) => void;
   onReorderCards: (srcId: string, targetId: string) => void;
   stackHandlers?: StackHandlers;
-  titleHandlers?: TitleHandlers;
   onActiveBpChange?: (info: { key: string; cols: number }) => void;
 }
 
@@ -37,7 +36,6 @@ export function ShopifyEngine({
   onMoveCard,
   onReorderCards,
   stackHandlers,
-  titleHandlers,
   onActiveBpChange,
 }: Props) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -240,9 +238,6 @@ export function ShopifyEngine({
                 locked,
                 kiosk,
                 stackHandlers,
-                undefined,
-                undefined,
-                titleHandlers,
               )}
             </div>
           );

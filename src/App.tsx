@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PRESETS } from './presets';
-import type { CardInstance, CardType, ChildCardType, EditorMode, LayoutItem, LayoutPolicy, PresetId, ViewportPreset } from './types';
+import type { CardType, ChildCardType, EditorMode, LayoutItem, LayoutPolicy, PresetId, ViewportPreset } from './types';
 import { VIEWPORT_WIDTHS } from './types';
 import { ControlPanel } from './components/ControlPanel';
 import { ObjectPanel } from './components/ObjectPanel';
@@ -15,7 +15,6 @@ import {
   addCardEvenSplit,
   addCardToLayouts,
   addCardToSection,
-  addCardToSectionBuilderKeepLayout,
   builderInsertCardAt,
   builderInsertCardAsNewRow,
   builderMoveCard,
@@ -99,69 +98,6 @@ export default function App() {
       ...prev,
       [currentModeKey]: updater(prev[currentModeKey]),
     }));
-  };
-
-  const updateCardField = (cardId: string, partial: Partial<CardInstance>) => {
-    if (preset.engine === 'sections') {
-      updateSections((ss) =>
-        ss.map((s) => ({
-          ...s,
-          cards: s.cards.map((c) => (c.id === cardId ? { ...c, ...partial } : c)),
-        })),
-      );
-    } else {
-      setCards((cs) => cs.map((c) => (c.id === cardId ? { ...c, ...partial } : c)));
-    }
-  };
-
-  const toggleDescriptionVisible = (cardId: string) => {
-    const flipFor = (c: CardInstance): CardInstance =>
-      c.id === cardId
-        ? { ...c, descriptionVisible: c.descriptionVisible === false ? true : false }
-        : c;
-    if (preset.engine === 'sections') {
-      // 카드 toggle + 그 카드의 layout h 자동 조정 (description on: h=2, off: h=1)
-      setSectionsByMode((prev) => {
-        const key = currentModeKey;
-        const next = prev[key].map((s) => {
-          if (!s.cards.find((c) => c.id === cardId)) return s;
-          const newCards = s.cards.map(flipFor);
-          const card = newCards.find((c) => c.id === cardId)!;
-          const newH = card.descriptionVisible === false ? 1 : 2;
-          const newLayouts: Record<string, LayoutItem[]> = {};
-          for (const bp of Object.keys(s.layouts)) {
-            newLayouts[bp] = s.layouts[bp].map((l) =>
-              l.i === cardId ? { ...l, h: newH } : l,
-            );
-          }
-          return { ...s, cards: newCards, layouts: newLayouts };
-        });
-        return { ...prev, [key]: next };
-      });
-    } else {
-      setCards((cs) => cs.map(flipFor));
-      // flat layouts h 조정은 카드 찾기 후
-      setLayouts((curr) => {
-        const next: Record<string, LayoutItem[]> = {};
-        for (const k of Object.keys(curr)) {
-          next[k] = curr[k].map((l) => {
-            if (l.i !== cardId) return l;
-            const card = cards.find((c) => c.id === cardId);
-            const willBeVisible = card?.descriptionVisible === false; // 이미 toggle 직전
-            return { ...l, h: willBeVisible ? 2 : 1 };
-          });
-        }
-        return next;
-      });
-    }
-  };
-
-  const titleHandlers = {
-    onChangeHeading: (cardId: string, value: string) =>
-      updateCardField(cardId, { heading: value }),
-    onChangeDescription: (cardId: string, value: string) =>
-      updateCardField(cardId, { description: value }),
-    onToggleDescription: toggleDescriptionVisible,
   };
 
   const setCardSizeFlat = (cardId: string, newW: number) => {
@@ -260,8 +196,9 @@ export default function App() {
     updateSections((ss) =>
       ss.map((s) => {
         if (s.id !== sectionId) return s;
+        // Builder: 1 그룹 = 1 row 유지 → 12/N 균등 분할
         return mode === 'builder'
-          ? addCardToSectionBuilderKeepLayout(s, card, preset)
+          ? addCardEvenSplit(s, card, preset)
           : addCardToSection(s, card, preset, widthOverride);
       }),
     );
@@ -560,7 +497,6 @@ export default function App() {
                     onRemoveChild: removeChildFromStack,
                     onToggleDirection: toggleStackDirection,
                   }}
-                  titleHandlers={titleHandlers}
                 />
               ) : preset.engine === 'stack' ? (
                 <ShopifyEngine
@@ -577,7 +513,6 @@ export default function App() {
                     onRemoveChild: removeChildFromStack,
                     onToggleDirection: toggleStackDirection,
                   }}
-                  titleHandlers={titleHandlers}
                 />
               ) : (
                 <RGLEngine
@@ -599,7 +534,6 @@ export default function App() {
                     onRemoveChild: removeChildFromStack,
                     onToggleDirection: toggleStackDirection,
                   }}
-                  titleHandlers={titleHandlers}
                 />
               )}
             </div>

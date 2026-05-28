@@ -17,7 +17,6 @@ const TYPE_COLORS: Record<CardType, string> = {
   table: '#f24b17',
   text: '#102a5c',
   stack: '#8a36ff',
-  title: '#646f7a',
 };
 
 export function CardFrame({ type, title, children, onRemove, showRemove = true, headerExtra, headerLead }: Props) {

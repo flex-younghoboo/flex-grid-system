@@ -3,7 +3,7 @@ import { Responsive, type Layout } from 'react-grid-layout';
 import type { CardInstance, LayoutItem, Preset, EditorMode, LayoutPolicy } from '../types';
 import { GridGuides } from '../components/GridGuides';
 import { getBreakpoints } from '../state';
-import { renderCardContent, type StackHandlers, type TitleHandlers } from '../cards/render';
+import { renderCardContent, type StackHandlers } from '../cards/render';
 
 export type { StackHandlers };
 
@@ -22,7 +22,6 @@ interface Props {
   margin: [number, number];
   showGuides: boolean;
   stackHandlers?: StackHandlers;
-  titleHandlers?: TitleHandlers;
 }
 
 const SLOT_LABELS: Record<number, string> = {
@@ -49,7 +48,6 @@ export function RGLEngine({
   margin,
   showGuides,
   stackHandlers,
-  titleHandlers,
 }: Props) {
   const locked = mode === 'preview' || !!preset.lockAlways;
   const inBuilder = mode === 'builder';
@@ -188,9 +186,6 @@ export function RGLEngine({
                   locked,
                   kiosk,
                   stackHandlers,
-                  undefined,
-                  undefined,
-                  titleHandlers,
                 )}
               </div>
             );

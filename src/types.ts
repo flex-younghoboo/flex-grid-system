@@ -1,4 +1,4 @@
-export type CardType = 'kpi' | 'chart' | 'table' | 'text' | 'stack' | 'title';
+export type CardType = 'kpi' | 'chart' | 'table' | 'text' | 'stack';
 export type ChildCardType = Exclude<CardType, 'stack'>;
 export type StackDirection = 'row' | 'column';
 
@@ -26,12 +26,6 @@ export interface CardInstance {
   children?: CardInstance[];
   /** Shopify engine: desktop column span override (3/4/6/8/12). When unset, falls back to cardSpans by type. */
   span?: number;
-  /** Title card: 큰 제목 */
-  heading?: string;
-  /** Title card: 설명 */
-  description?: string;
-  /** Title card: 설명 표시 여부 (기본 true). false면 카드 height도 작아짐 */
-  descriptionVisible?: boolean;
 }
 
 export interface LayoutItem {

@@ -26,7 +26,6 @@ export const PRESETS: Record<PresetId, Preset> = {
       table: { default: { w: 12, h: 6 }, min: { w: 12, h: 4 } },
       text: { default: { w: 6, h: 2 }, min: { w: 6, h: 1 } },
       stack: { default: { w: 6, h: 4 }, min: { w: 3, h: 2 } },
-      title: { default: { w: 12, h: 2 }, min: { w: 6, h: 1 } },
     },
     notes: [
       '엔진이 RGL이 아니라 flex-wrap stack — admin DOM의 BlockStack/InlineStack 패턴 반영',
@@ -53,7 +52,6 @@ export const PRESETS: Record<PresetId, Preset> = {
       table: { default: { w: 12, h: 10 }, min: { w: 8, h: 6 } },
       text: { default: { w: 8, h: 3 }, min: { w: 3, h: 1 } },
       stack: { default: { w: 12, h: 8 }, min: { w: 6, h: 4 } },
-      title: { default: { w: 24, h: 2 }, min: { w: 6, h: 1 } },
     },
     notes: [
       '24-col 셀 가이드 항상 표시 — 셀 종속이 시각적으로 가장 강함',
@@ -84,7 +82,6 @@ export const PRESETS: Record<PresetId, Preset> = {
       table: { default: { w: 12, h: 6 }, min: { w: 8, h: 4 } },
       text: { default: { w: 8, h: 2 }, min: { w: 3, h: 1 } },
       stack: { default: { w: 12, h: 5 }, min: { w: 6, h: 3 } },
-      title: { default: { w: 24, h: 1 }, min: { w: 6, h: 1 } },
     },
     notes: [
       '폭 슬라이더 내리면 1200/996/752 경계에서 cols 자동 축소',
@@ -112,7 +109,6 @@ export const PRESETS: Record<PresetId, Preset> = {
       table: { default: { w: 12, h: 6 }, min: { w: 12, h: 4 }, max: { w: 12, h: 10 } },
       text: { default: { w: 6, h: 2 }, min: { w: 6, h: 1 }, max: { w: 6, h: 4 } },
       stack: { default: { w: 6, h: 4 }, min: { w: 6, h: 2 } },
-      title: { default: { w: 12, h: 1 }, min: { w: 12, h: 1 } },
     },
     notes: [
       '카드 추가 시 1/2/3-col 슬롯 picker로 가로 폭을 결정',
@@ -147,7 +143,6 @@ export const PRESETS: Record<PresetId, Preset> = {
       table: { default: { w: 4, h: 4 }, min: { w: 4, h: 3 }, max: { w: 12, h: 8 } },
       text: { default: { w: 4, h: 2 }, min: { w: 3, h: 1 }, max: { w: 12, h: 4 } },
       stack: { default: { w: 6, h: 4 }, min: { w: 4, h: 3 } },
-      title: { default: { w: 12, h: 2 }, min: { w: 6, h: 1 } },
     },
     notes: [
       'Dashboard > Section > Card 네스티드 — 같은 시스템 위에 모드만 토글',
@@ -176,7 +171,6 @@ export const PRESETS: Record<PresetId, Preset> = {
       table: { default: { w: 8, h: 8 }, min: { w: 4, h: 4 } },
       text: { default: { w: 4, h: 2 }, min: { w: 2, h: 1 } },
       stack: { default: { w: 8, h: 6 }, min: { w: 4, h: 3 } },
-      title: { default: { w: 12, h: 1 }, min: { w: 4, h: 1 } },
     },
     notes: [
       'Stack: 그리드 셀 안에 row/column flex로 자식 카드들을 한 겹 더 배치',

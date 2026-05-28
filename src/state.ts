@@ -6,11 +6,10 @@ const TITLES: Record<CardType, string[]> = {
   table: ['Top Repos', 'Feature Adoption'],
   text: ['About this view', 'Notes'],
   stack: ['Group', 'Stack', 'Combined panel'],
-  title: ['Title', 'Section header', 'Heading'],
 };
 
 let counter = 0;
-const ids: Record<CardType, number> = { kpi: 0, chart: 0, table: 0, text: 0, stack: 0, title: 0 };
+const ids: Record<CardType, number> = { kpi: 0, chart: 0, table: 0, text: 0, stack: 0 };
 
 export function nextCardId(type: CardType) {
   counter += 1;
@@ -24,10 +23,6 @@ export function makeCard(type: CardType): CardInstance {
   if (type === 'stack') {
     card.direction = 'row';
     card.children = [];
-  }
-  if (type === 'title') {
-    card.heading = '제목을 입력하세요';
-    card.description = '설명을 입력하세요';
   }
   return card;
 }
@@ -202,10 +197,6 @@ export function seedSectionsBuilder(preset: Preset): SectionInstance[] {
   ids.table = 0;
   ids.text = 0;
   ids.stack = 0;
-  ids.title = 0;
-
-  const titleCard = makeCard('title');
-  const titleSection = makeSection(preset, [titleCard]);
 
   const kpis = [makeCard('kpi'), makeCard('kpi'), makeCard('kpi'), makeCard('kpi')];
   const kpiSection = makeSection(preset, kpis);
@@ -217,7 +208,7 @@ export function seedSectionsBuilder(preset: Preset): SectionInstance[] {
   const tableSection = makeSection(preset, [tableCard]);
 
   // 각 section의 layout을 균등 분할로 rebuild (1 section = 1 row)
-  return [titleSection, kpiSection, chartSection, tableSection].map((s) =>
+  return [kpiSection, chartSection, tableSection].map((s) =>
     rebuildSectionEvenSplit(s, preset),
   );
 }
@@ -272,24 +263,6 @@ export function removeCardFromSection(section: SectionInstance, cardId: string):
 
 // ─── Builder policies (flex builder mode) ─────────────────────────────────
 
-/** Same y(row) → all items get max h. */
-export function normalizeRowHeights(layout: LayoutItem[]): LayoutItem[] {
-  const byY = new Map<number, LayoutItem[]>();
-  for (const l of layout) {
-    const arr = byY.get(l.y) ?? [];
-    arr.push(l);
-    byY.set(l.y, arr);
-  }
-  const out: LayoutItem[] = [];
-  for (const arr of byY.values()) {
-    const maxH = Math.max(...arr.map((i) => i.h));
-    for (const item of arr) {
-      out.push({ ...item, h: maxH });
-    }
-  }
-  return out;
-}
-
 /** Stretch a row's items to fill `cols` width (preserve x order). */
 function stretchRowToFill(rowItems: LayoutItem[], cols: number): LayoutItem[] {
   const sorted = [...rowItems].sort((a, b) => a.x - b.x);
@@ -307,48 +280,6 @@ function stretchRowToFill(rowItems: LayoutItem[], cols: number): LayoutItem[] {
     cursor += newW;
     return result;
   });
-}
-
-/** Builder insertion policy: fit in last row if room, otherwise stretch last row to fill and start a new row. */
-export function builderInsert(
-  layout: LayoutItem[],
-  cardId: string,
-  cardW: number,
-  cardH: number,
-  cols: number,
-  /** title 카드는 항상 단독 row + full width (다른 카드와 공유 X) */
-  isTitle: boolean = false,
-): LayoutItem[] {
-  if (cols <= 1) {
-    const y = layout.length > 0 ? Math.max(...layout.map((l) => l.y + l.h)) : 0;
-    return [...layout, { i: cardId, x: 0, y, w: 1, h: cardH }];
-  }
-  if (layout.length === 0) {
-    return [{ i: cardId, x: 0, y: 0, w: isTitle ? cols : cardW, h: cardH }];
-  }
-  const ys = Array.from(new Set(layout.map((l) => l.y))).sort((a, b) => a - b);
-  const lastY = ys[ys.length - 1];
-  const lastRow = layout.filter((l) => l.y === lastY).sort((a, b) => a.x - b.x);
-  const lastRowWidth = lastRow.reduce((sum, l) => sum + l.w, 0);
-  const remaining = cols - lastRowWidth;
-
-  // Title: 빈자리 활용 안 함. 항상 새 row, full width. 직전 row stretch.
-  if (isTitle) {
-    const others = layout.filter((l) => l.y !== lastY);
-    const stretched = stretchRowToFill(lastRow, cols);
-    const lastH = Math.max(...stretched.map((s) => s.h));
-    const newY = lastY + lastH;
-    return [...others, ...stretched, { i: cardId, x: 0, y: newY, w: cols, h: cardH }];
-  }
-
-  if (cardW <= remaining) {
-    return [...layout, { i: cardId, x: lastRowWidth, y: lastY, w: cardW, h: cardH }];
-  }
-  const others = layout.filter((l) => l.y !== lastY);
-  const stretched = stretchRowToFill(lastRow, cols);
-  const lastH = Math.max(...stretched.map((s) => s.h));
-  const newY = lastY + lastH;
-  return [...others, ...stretched, { i: cardId, x: 0, y: newY, w: cardW, h: cardH }];
 }
 
 export function regenerateSectionLayouts(section: SectionInstance, preset: Preset): SectionInstance {
@@ -748,48 +679,3 @@ export function builderMoveCard(
   return next.filter((s) => s.cards.length > 0);
 }
 
-/** Builder: 카드 추가 시 기존 카드 폭 유지 + 빈자리 활용. 자리 부족하면 새 row.
- *  Title 카드는 항상 단독 row + full width (P1 정책). */
-export function addCardToSectionBuilderKeepLayout(
-  section: SectionInstance,
-  card: CardInstance,
-  preset: Preset,
-): SectionInstance {
-  const isTitle = card.type === 'title';
-  const bps = getBreakpoints(preset);
-  const nextLayouts: Record<string, LayoutItem[]> = {};
-  for (const bp of bps) {
-    const layout = section.layouts[bp.key] ?? [];
-    const size = preset.cardSizes[card.type];
-    const w = isTitle ? bp.cols : Math.min(size.default.w, bp.cols);
-    // Title 기본 height: descriptionVisible !== false → 2, else 1
-    const h = isTitle ? (card.descriptionVisible === false ? 1 : 2) : size.default.h;
-    nextLayouts[bp.key] = builderInsert(layout, card.id, w, h, bp.cols, isTitle);
-  }
-  return { ...section, cards: [...section.cards, card], layouts: nextLayouts };
-}
-
-export function addCardToSectionBuilder(
-  section: SectionInstance,
-  card: CardInstance,
-  preset: Preset,
-  widthOverride?: number,
-): SectionInstance {
-  const bps = getBreakpoints(preset);
-  const layouts: Record<string, LayoutItem[]> = {};
-  const size = preset.cardSizes[card.type];
-  for (const bp of bps) {
-    const layout = section.layouts[bp.key] ?? [];
-    const w = widthOverride ?? bp.cardSpans?.[card.type] ?? size.default.w;
-    const clampedW = Math.min(w, bp.cols);
-    const h = size.default.h;
-    layouts[bp.key] = normalizeRowHeights(
-      builderInsert(layout, card.id, clampedW, h, bp.cols),
-    );
-  }
-  return {
-    ...section,
-    cards: [...section.cards, card],
-    layouts,
-  };
-}

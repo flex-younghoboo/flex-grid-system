@@ -23,7 +23,7 @@ import type {
 import { GridGuides } from '../components/GridGuides';
 import { CardActionMenu } from '../components/CardActionMenu';
 import { BuilderColResizer } from '../components/BuilderColResizer';
-import { renderCardContent, type StackHandlers, type TitleHandlers } from '../cards/render';
+import { renderCardContent, type StackHandlers } from '../cards/render';
 import { getBreakpoints } from '../state';
 
 interface Props {
@@ -54,7 +54,6 @@ interface Props {
   onBuilderInsertNewRow: (srcSectionId: string, srcCardId: string, insertAtIdx: number) => void;
   showGuides: boolean;
   stackHandlers?: StackHandlers;
-  titleHandlers?: TitleHandlers;
   onActiveBpChange?: (info: { key: string; cols: number }) => void;
 }
 
@@ -66,7 +65,6 @@ const TYPE_DOT_COLOR: Record<CardType, string> = {
   table: '#f24b17',
   text: '#102a5c',
   stack: '#8a36ff',
-  title: '#646f7a',
 };
 
 interface ActiveDrag {
@@ -89,7 +87,6 @@ export function FlexEngine({
   onBuilderInsertNewRow,
   showGuides,
   stackHandlers,
-  titleHandlers,
   onActiveBpChange,
 }: Props) {
   const inBuilder = mode === 'builder';
@@ -151,7 +148,6 @@ export function FlexEngine({
             onResizeColumns={onResizeColumns}
             showGuides={showGuides}
             stackHandlers={stackHandlers}
-            titleHandlers={titleHandlers}
             onActiveBpChange={onActiveBpChange}
           />
         ))}
@@ -187,7 +183,6 @@ export function FlexEngine({
               onResizeColumns={onResizeColumns}
               showGuides={showGuides}
               stackHandlers={stackHandlers}
-              titleHandlers={titleHandlers}
               onActiveBpChange={onActiveBpChange}
             />
             {activeDrag && <RowGapDroppable idx={idx + 1} />}
@@ -254,7 +249,6 @@ interface BuilderCardInnerProps {
     rightW: number,
   ) => void;
   stackHandlers?: StackHandlers;
-  titleHandlers?: TitleHandlers;
 }
 
 function BuilderCardInner({
@@ -274,7 +268,6 @@ function BuilderCardInner({
   onMoveCardInSection,
   onResizeColumns,
   stackHandlers,
-  titleHandlers,
 }: BuilderCardInnerProps) {
   const dragDisabled = locked || isMobile;
   const { attributes, listeners, setNodeRef: setDragRef, isDragging } = useDraggable({
@@ -321,7 +314,6 @@ function BuilderCardInner({
         stackHandlers,
         headerActions,
         headerLead,
-        titleHandlers,
       )}
       {isSameRowNext && nextCardId && (
         <BuilderColResizer
@@ -390,7 +382,6 @@ interface SectionProps {
   ) => void;
   showGuides: boolean;
   stackHandlers?: StackHandlers;
-  titleHandlers?: TitleHandlers;
   onActiveBpChange?: (info: { key: string; cols: number }) => void;
 }
 
@@ -406,7 +397,6 @@ function SectionContainer({
   onResizeColumns,
   showGuides,
   stackHandlers,
-  titleHandlers,
   onActiveBpChange,
   isFirst,
 }: SectionProps) {
@@ -558,8 +548,6 @@ function SectionContainer({
                         false,
                         stackHandlers,
                         headerActions,
-                        undefined,
-                        titleHandlers,
                       )}
                     </div>
                   );
@@ -585,7 +573,6 @@ function SectionContainer({
                       onMoveCardInSection={onMoveCardInSection}
                       onResizeColumns={onResizeColumns}
                       stackHandlers={stackHandlers}
-                      titleHandlers={titleHandlers}
                     />
                   </div>
                 );

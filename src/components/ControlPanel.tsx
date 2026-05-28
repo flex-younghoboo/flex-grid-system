@@ -23,7 +23,6 @@ interface Props {
 }
 
 const CARD_TYPES: { type: CardType; label: string; hint: string }[] = [
-  { type: 'title', label: '+ Title', hint: '제목·설명' },
   { type: 'kpi', label: '+ KPI', hint: '메트릭' },
   { type: 'chart', label: '+ Chart', hint: '시계열' },
   { type: 'table', label: '+ Table', hint: '표' },
